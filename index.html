@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecMedAI</title>
+<meta name="description" content="SpecMedAI: pixel-wise organ tissue classification from hyperspectral images. Graduation project, Ankara Yıldırım Beyazıt University, Software Engineering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one calm reading column, a navy hero with four result tiles, then figure sections with short captions. */
+:root{--navy:#12285a;--blue:#1d4f91;--teal:#1b8fa8;--tint:#eaf3f8;--bg:#f7fafc;--card:#ffffff;--ink:#1c2a3a;--muted:#5a6b7d;--line:#d8e3ec;--rose:#c8475d;--display:'Source Serif 4',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#0c1a3c;--blue:#7fb2ea;--teal:#4fc1d9;--tint:#16263f;--bg:#0d1626;--card:#142036;--ink:#e6edf5;--muted:#9fb0c3;--line:#26364f;--rose:#ef7f93;color-scheme:dark}}
+:root[data-theme="dark"]{--navy:#0c1a3c;--blue:#7fb2ea;--teal:#4fc1d9;--tint:#16263f;--bg:#0d1626;--card:#142036;--ink:#e6edf5;--muted:#9fb0c3;--line:#26364f;--rose:#ef7f93;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--blue)}
+a:focus-visible,video:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+img,video{max-width:100%;height:auto;display:block}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.hero{background:linear-gradient(135deg,#0c1a3c,#1d4f91);color:#fff;padding:28px 0 56px}
+.hero nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin-bottom:56px;opacity:.9}
+.hero nav a{color:#fff;text-decoration:none}
+.hero nav a:hover{text-decoration:underline}
+.hero .uni{font-size:15px;letter-spacing:.04em;text-transform:uppercase;opacity:.8;margin:0 0 14px}
+.hero h1{font-size:clamp(34px,6vw,58px);max-width:18ch}
+.hero .sub{font-size:clamp(18px,2.4vw,22px);max-width:46ch;margin:18px 0 0;opacity:.92}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:40px}
+.tile{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:18px 20px}
+.tile b{display:block;font:700 clamp(32px,4.6vw,44px)/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:15px;opacity:.88}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <nav aria-label="Sections"><a href="#problem">Problem</a><a href="#method">Method</a><a href="#results">Results</a><a href="#table">Table</a><a href="#faq">Questions</a><a href="#demo">Demo</a><a href="#maps">Organ maps</a><a href="#limits">Limitations</a><a href="#team">Team</a></nav>
+  <p class="uni">Ankara Yıldırım Beyazıt University · Software Engineering · SENG 401</p>
+  <h1>SpecMedAI</h1>
+  <p class="sub">Pixel-wise organ tissue classification from hyperspectral images, tested on pigs the model has never seen.</p>
+  <div class="tiles">
+   <div class="tile"><b>93.72 %</b><span>overall accuracy (OA)</span></div>
+   <div class="tile"><b>92.42 %</b><span>average class accuracy (AA)</span></div>
+   <div class="tile"><b>10 / 11</b><span>pigs where full spectrum beats PCA 30</span></div>
+   <div class="tile"><b>± 2.49</b><span>spread across pigs (PCA 30: ± 4.98)</span></div>
+  </div>
+ </div>
+</header>
+
+<style>
+section{padding:56px 0 0}
+section h2{font-size:clamp(26px,3.6vw,36px);color:var(--navy);margin-bottom:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) section h2{color:var(--ink)}}
+:root[data-theme="dark"] section h2{color:var(--ink)}
+.lead{max-width:68ch;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{font-size:20px;margin-bottom:8px;color:var(--blue)}
+.card p{margin:0;font-size:17px;color:var(--ink)}
+</style>
+<main class="wrap">
+
+<section id="problem">
+ <h2>Telling organs apart by their spectrum</h2>
+ <p class="lead">A hyperspectral camera records a full reflectance spectrum for every pixel, 100 bands between 500 and 1000 nm. Tissues that look alike to the eye can have different spectra. SpecMedAI uses this to label each pixel of a surgical image as one of 20 organ types.</p>
+ <div class="cols">
+  <div class="card"><h3>Data</h3><p>HeiPorSPECTRAL: 11 pigs (P086–P096), 20 organs, TIVITA camera, 5,758 images in the subset we used.</p></div>
+  <div class="card"><h3>Question</h3><p>Does the model work on an animal it has never seen, and which input and architecture choices actually matter?</p></div>
+  <div class="card"><h3>Answer</h3><p>The full 100-band spectrum with a HybridSN (3D+2D CNN) reaches 93.72 % OA on held-out pigs.</p></div>
+ </div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:15.5px}
+.num{font:700 30px/1 var(--display);color:var(--teal);font-variant-numeric:tabular-nums;display:block;margin-bottom:6px}
+</style>
+<section id="findings">
+ <h2>Key findings</h2>
+ <div class="cols">
+  <div class="card"><span class="num">10 / 11</span><h3>Full spectrum wins</h3><p>All 100 bands beat PCA 30 on 10 of 11 pigs and halve the spread across pigs (±2.49 against ±4.98).</p></div>
+  <div class="card"><span class="num">8–10 pts</span><h3>Random splits mislead</h3><p>Splitting by random patches overestimates accuracy. HybridSN scores 99.4 % that way and 89.4 % on unseen pigs.</p></div>
+  <div class="card"><span class="num">No gain</span><h3>Extras did not help</h3><p>Domain-adversarial training, augmentation and the dual-branch network stayed at or below the plain model they were added to.</p></div>
+ </div>
+ <h3 style="margin-top:28px;font-size:20px">Tools and technologies</h3>
+ <div class="chips"><span>Python</span><span>PyTorch</span><span>scikit-learn</span><span>NumPy / SciPy</span><span>Matplotlib</span><span>joblib</span><span>Pillow</span><span>Git / GitHub</span><span>Google Colab, NVIDIA T4</span></div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0;counter-reset:s}
+.step{position:relative;background:var(--tint);border-radius:12px;padding:16px 16px 16px 52px;font-size:16px;counter-increment:s}
+.step::before{content:counter(s);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font:700 14px/26px var(--body);text-align:center}
+.step b{display:block;color:var(--navy)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .step b{color:var(--ink)}}
+:root[data-theme="dark"] .step b{color:var(--ink)}
+.rule{border-left:4px solid var(--teal);padding:4px 0 4px 16px;margin:18px 0;max-width:68ch}
+</style>
+<section id="method">
+ <h2>Method</h2>
+ <div class="flow">
+  <div class="step"><b>Raw cube</b>480 × 640 × 100</div>
+  <div class="step"><b>Patch</b>9 × 9 × 100, 20,531 patches</div>
+  <div class="step"><b>Normalise</b>L2 per spectrum</div>
+  <div class="step"><b>Input</b>R30: PCA 30 · R0: all 100 bands</div>
+  <div class="step"><b>HybridSN</b>3D conv → 2D conv → classifier</div>
+ </div>
+ <p class="lead"><b>Evaluation.</b> Leave-one-pig-out (LOPO): 11 folds, 3 seeds. PCA and z-score are fitted on the training pigs only. Models compared: random forest, SVM, 1D-CNN, 2D-CNN, HybridSN, augmentation, a dual-branch network and domain-adversarial training (DANN).</p>
+ <p class="rule"><b>Decision rule.</b> A change counts as better only if it wins on at least 8 of 11 pigs and a paired Wilcoxon test gives p &lt; 0.05.</p>
+</section>
+
+<style>
+figure{margin:22px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+figure img{margin:0 auto;border-radius:6px;background:#fff}
+figcaption{font-size:15.5px;color:var(--muted);margin-top:12px;max-width:80ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.pair figure{margin-top:16px}
+</style>
+<section id="results">
+ <h2>Results</h2>
+ <p class="lead">Using all 100 bands (R0) beats the 30-component PCA input on 10 of 11 pigs. Domain-adversarial training, augmentation and a dual-branch network gave no gain over it.</p>
+ <figure>
+  <img src="models.png" width="2400" height="1160" alt="Bar chart of overall and average accuracy for RF, SVM, 1D-CNN, 2D-CNN, R30, R0 plus DANN and R0" loading="lazy">
+  <figcaption>OA and AA per model under leave-one-pig-out. RF and SVM: one run. DANN: seed 0. Others: mean of three seeds. A 2D-CNN on 30 PCA components reaches 90.6 %; all 100 bands add 3.1 points. The closest published work (Xie et al. [5], OA 92.3, AA 91.2) uses a fixed 8/3 pig split, so the numbers are not directly comparable.</figcaption>
+ </figure>
+ <div class="pair">
+  <figure>
+   <img src="perpig.png" width="2400" height="1400" alt="Overall accuracy for each held-out pig, PCA 30 versus 100 bands" loading="lazy">
+   <figcaption>Overall accuracy per held-out pig. The largest gain is on P090, from 77.6 % to 90.8 %.</figcaption>
+  </figure>
+  <figure>
+   <img src="leak.png" width="2400" height="1040" alt="Random patch split accuracy compared with leave-one-pig-out accuracy" loading="lazy">
+   <figcaption>Random patch splits (earlier code version) overestimate accuracy by about 8–10 points, because neighbouring patches of one animal leak into the test set.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<style>
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16.5px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+td.n,th.n{text-align:right}
+tr.best td{background:var(--tint);font-weight:700}
+tr:last-child td{border-bottom:0}
+</style>
+<section id="table">
+ <h2>All models, leave-one-pig-out</h2>
+ <div class="tw"><table>
+  <thead><tr><th>Model</th><th class="n">OA %</th><th class="n">AA %</th><th>Runs</th></tr></thead>
+  <tbody>
+   <tr><td>Random forest</td><td class="n">74.01</td><td class="n">64.68</td><td>1 run</td></tr>
+   <tr><td>SVM</td><td class="n">79.20</td><td class="n">74.67</td><td>1 run</td></tr>
+   <tr><td>1D-CNN</td><td class="n">77.78</td><td class="n">75.36</td><td>n/a</td></tr>
+   <tr><td>2D-CNN, PCA 30</td><td class="n">90.60 ± 0.61</td><td class="n">89.94 ± 0.71</td><td>3 seeds</td></tr>
+   <tr><td>HybridSN, PCA 30 (R30)</td><td class="n">89.40</td><td class="n">88.86</td><td>3 seeds</td></tr>
+   <tr><td>R30 with augmentation</td><td class="n">89.01</td><td class="n">88.00</td><td>3 seeds</td></tr>
+   <tr><td>R0 with DANN</td><td class="n">92.87</td><td class="n">91.78</td><td>seed 0</td></tr>
+   <tr class="best"><td>HybridSN, 100 bands (R0)</td><td class="n">93.72 ± 0.18</td><td class="n">92.42 ± 0.41</td><td>3 seeds</td></tr>
+  </tbody></table></div>
+</section>
+
+<style>
+.video{margin-top:18px;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.video video{width:100%;background:#000}
+.cmd{margin:14px 0 0;background:#0c1a3c;color:#d7e6f5;border-radius:12px;padding:14px 18px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+</style>
+<section id="demo">
+ <h2>Demo</h2>
+ <p class="lead">A 41-second walkthrough: load a cube, run the model, get a colour-coded organ map. The video replays real outputs from our Colab runs; it is not a live screen recording.</p>
+ <div class="video"><video controls preload="metadata" poster="demo_poster.jpg"><source src="demo.mp4" type="video/mp4">Your browser cannot play this video.</video></div>
+</section>
+
+<section id="maps">
+ <h2>Organ maps</h2>
+ <p class="lead">Test pig P094 with the R0 model. Green marks correct pixels and red marks wrong ones.</p>
+ <figure>
+  <img src="maps.png" width="2528" height="2063" alt="Organ maps for gallbladder, kidney and peritoneum: image, ground truth, prediction and correct or wrong overlay" loading="lazy">
+  <figcaption>Selected examples: gallbladder 99.5 %, kidney 99.9 %, peritoneum 86.4 % correct. Mean over six test images: 82.4 % pixel accuracy; the weakest are bladder (52 %) and kidney with Gerota’s fascia (57 %). One image takes about 90 s on a T4 GPU.</figcaption>
+ </figure>
+ <figure>
+  <img src="cm.png" width="1295" height="1340" style="max-width:640px;width:100%" alt="Confusion matrix of the R0 model, row-normalised percentages" loading="lazy">
+  <figcaption>R0 confusion matrix, seed 0, row-normalised %. The largest confusion is small bowel predicted as stomach (23 %). 18 of 20 organs exceed 85 %; only small bowel (64 %) and heart (81 %) fall below.</figcaption>
+ </figure>
+</section>
+
+<section id="limits">
+ <h2>Limitations and future work</h2>
+ <div class="cols">
+  <div class="card"><h3>Limitations</h3><p>One porcine dataset. About 90 s per image against a 5 s target. Small bowel is confused with stomach.</p></div>
+  <div class="card"><h3>Future work</h3><p>Pig-wise normalisation, contrastive pre-training, multi-scale patches and faster inference.</p></div>
+ </div>
+</section>
+
+<style>
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;font-size:17.5px}
+summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+details p{margin:10px 0 0;max-width:70ch}
+</style>
+<section id="faq">
+ <h2>Questions</h2>
+ <details><summary>Why leave-one-pig-out?</summary><p>In clinical use the model sees an animal it was not trained on. Patches from one pig look alike, so a random patch split leaks them into the test set and inflates the score.</p></details>
+ <details><summary>Why does inference take about 90 s per image?</summary><p>The model classifies every pixel from a 9 × 9 × 100 patch, and R0 uses all 100 bands. Our target was 5 s. We did not meet it; faster inference is listed as future work.</p></details>
+ <details><summary>Is the 2D-CNN not just as good as the 3D HybridSN?</summary><p>On PCA 30 input a 2D-CNN (90.6 %) is close to HybridSN (89.4 %), so the 3D convolution alone gives no clear gain. The main gain comes from the input: all 100 bands.</p></details>
+ <details><summary>Can we compare with published work?</summary><p>Not directly. Xie et al. [5] report OA 92.3 and AA 91.2 on a fixed 8/3 pig split, while we average over 11 leave-one-pig-out folds.</p></details>
+ <details><summary>Why did DANN, augmentation and the dual-branch model not help?</summary><p>None of them passed the decision rule (at least 8 of 11 pigs and Wilcoxon p &lt; 0.05), and their accuracy stayed at or below the plain model they were added to. We report them as negative results.</p></details>
+ <details><summary>How is the demo run?</summary><p>In Google Colab on a T4 GPU, with the trained HybridSN weights and the HeiPorSPECTRAL data on Drive:</p><pre class="cmd">python src/predict_map.py --model hybridsn --weights hybridsn_seed0.pt \
+  --preproc preproc.joblib --source htc --pigs P094 --max-images 6</pre><p>Expected result: 6 images, mean pixel accuracy 82.4 %, about 90 s per image. The code lives in a private repository; contact the team for access.</p></details>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:18px}
+.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:84px 1fr;gap:4px 16px;align-items:center}
+.person img{grid-row:1/4;width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--tint)}
+.person b{font:700 20px var(--display);display:block}
+.person span{display:block;color:var(--muted);font-size:15px;word-break:break-all}
+.person a{display:inline-block;margin-top:10px;font-weight:600}
+</style>
+<section id="team">
+ <h2>Team</h2>
+ <p class="lead">Advisor: Assist. Prof. Dr. Fatma KÜÇÜK, Department of Software Engineering, Ankara Yıldırım Beyazıt University.</p>
+ <div class="team">
+  <div class="person"><img src="gulben.png" width="84" height="84" alt="Photo of Gülben Kubat"><b>Gülben Kubat</b><span>gulbenkubat@icloud.com</span><a href="https://www.linkedin.com/in/g%C3%BClben-kubat-b49149260/">LinkedIn</a></div>
+  <div class="person"><img src="ibrahim.png" width="84" height="84" alt="Photo of İbrahim Coşkun"><b>İbrahim Coşkun</b><span>coskuni262003@gmail.com</span><a href="https://www.linkedin.com/in/ibrahim-co%C5%9Fkun/">LinkedIn</a></div>
+  <div class="person"><img src="ozlem.png" width="84" height="84" alt="Photo of Özlem Özcan"><b>Özlem Özcan</b><span>Ozlemozcan802@gmail.com</span><a href="https://www.linkedin.com/in/%C3%B6zlem-%C3%B6zcan-a766b6335/">LinkedIn</a></div>
+ </div>
+</section>
+
+<style>
+footer{padding:48px 0 64px}
+.refs{font-size:15px;color:var(--muted);padding-left:22px;max-width:90ch}
+.refs li{margin-bottom:6px}
+</style>
+<footer>
+ <h2 style="font-size:22px;margin-bottom:12px">References</h2>
+ <ol class="refs">
+  <li>G. Lu and B. Fei, “Medical hyperspectral imaging: a review,” J. Biomed. Opt., 19, 010901, 2014.</li>
+  <li>A. Studier-Fischer et al., “Spectral organ fingerprints for machine learning-based intraoperative tissue classification,” Sci. Rep., 12, 11028, 2022.</li>
+  <li>A. Studier-Fischer et al., “HeiPorSPECTRAL – the Heidelberg porcine hyperspectral imaging dataset of 20 physiological organs,” Sci. Data, 10, 414, 2023.</li>
+  <li>S. Seidlitz et al., “Robust deep learning-based semantic organ segmentation in hyperspectral images,” Med. Image Anal., 80, 102488, 2022.</li>
+  <li>Y. Xie et al., “Enhanced bi-branch deep learning network for in vivo hyperspectral imaging recognition of organs and tissues,” Spectrochim. Acta A, 345, 126815, 2026.</li>
+  <li>S. K. Roy et al., “HybridSN: Exploring 3-D–2-D CNN feature hierarchy for hyperspectral image classification,” IEEE GRSL, 17(2), 277–281, 2020.</li>
+  <li>Y. Ganin et al., “Domain-adversarial training of neural networks,” JMLR, 17(59), 1–35, 2016.</li>
+ </ol>
+</footer>
+</main>
+</body>
+</html>
