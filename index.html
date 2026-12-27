@@ -128,7 +128,7 @@ figcaption{font-size:15.5px;color:var(--muted);margin-top:12px;max-width:80ch}
  <p>Per pig, R0 improves mean overall accuracy by 4.3 points over PCA 30 (95 % CI 2.4 to 6.6, Wilcoxon p = 0.002, 10 of 11 pigs) and average accuracy by 3.6 points (p = 0.010). The largest per-organ gains are muscle (64.3 → 86.6 %), gallbladder (+10.9) and heart (+9.1). Small bowel gets worse (74.2 → 64.4 %), because 23 % of its patches are labelled stomach. A 2D-CNN on PCA 30 is 1.3 points above HybridSN (p = 0.042), and the dual-branch model is not better than the projection-only model (p = 0.24).</p>
  <figure>
   <img src="models.png" width="2400" height="1160" alt="Bar chart of overall and average accuracy for RF, SVM, 1D-CNN, 2D-CNN, R30, R0 plus DANN and R0" loading="lazy">
-  <figcaption>OA and AA per model under leave-one-pig-out. RF and SVM: one run. DANN: seed 0. Others: mean of three seeds. A 2D-CNN on 30 PCA components reaches 90.6 %; all 100 bands add 3.1 points. The closest published work (Xie et al. [5], OA 92.3, AA 91.2) uses a fixed 8/3 pig split, so the numbers are not directly comparable.</figcaption>
+  <figcaption>OA and AA per model under leave-one-pig-out. RF and SVM: one run. DANN: seed 0. 1D-CNN: earlier code version. Others: mean of three seeds. A 2D-CNN on 30 PCA components reaches 90.6 %; all 100 bands (R0) are 3.1 points above it and 4.3 above R30. The closest published work (Xie et al. [5], OA 92.3, AA 91.2) uses a fixed 8/3 pig split, so the numbers are not directly comparable.</figcaption>
  </figure>
  <div class="pair">
   <figure>
@@ -158,7 +158,7 @@ tr:last-child td{border-bottom:0}
   <tbody>
    <tr><td>Random forest</td><td class="n">74.01</td><td class="n">64.68</td><td>1 run</td></tr>
    <tr><td>SVM</td><td class="n">79.20</td><td class="n">74.67</td><td>1 run</td></tr>
-   <tr><td>1D-CNN</td><td class="n">77.78</td><td class="n">75.36</td><td>n/a</td></tr>
+   <tr><td>1D-CNN</td><td class="n">77.78</td><td class="n">75.36</td><td>n/a (earlier code version)</td></tr>
    <tr><td>2D-CNN, PCA 30</td><td class="n">90.60 ± 0.61</td><td class="n">89.94 ± 0.71</td><td>3 seeds</td></tr>
    <tr><td>HybridSN, PCA 30 (R30)</td><td class="n">89.40</td><td class="n">88.86</td><td>3 seeds</td></tr>
    <tr><td>R30 with augmentation</td><td class="n">89.01</td><td class="n">88.00</td><td>3 seeds</td></tr>
@@ -231,9 +231,9 @@ details p{margin:10px 0 0;max-width:70ch}
  <h2>Team</h2>
  <p class="lead">Advisor: Assist. Prof. Dr. Fatma KÜÇÜK, Department of Software Engineering, Ankara Yıldırım Beyazıt University.</p>
  <div class="team">
-  <div class="person"><img src="gulben.png" width="84" height="84" alt="Photo of Gülben Kubat"><b>Gülben Kubat</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Data pipeline, training loop, documents, poster and web page</em><span>gulbenkubat@icloud.com</span><a href="https://www.linkedin.com/in/g%C3%BClben-kubat-b49149260/">LinkedIn</a></div>
-  <div class="person"><img src="ibrahim.png" width="84" height="84" alt="Photo of İbrahim Coşkun"><b>İbrahim Coşkun</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Model design: augmentation, band projection, dual-branch, DANN</em><span>coskuni262003@gmail.com</span><a href="https://www.linkedin.com/in/ibrahim-co%C5%9Fkun/">LinkedIn</a></div>
-  <div class="person"><img src="ozlem.png" width="84" height="84" alt="Photo of Özlem Özcan"><b>Özlem Özcan</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Evaluation, statistics, error analysis and literature review</em><span>Ozlemozcan802@gmail.com</span><a href="https://www.linkedin.com/in/%C3%B6zlem-%C3%B6zcan-a766b6335/">LinkedIn</a></div>
+  <div class="person"><img src="gulben.png" width="84" height="84" alt="Photo of Gülben Kubat"><b>Gülben Kubat</b><span>gulbenkubat@icloud.com</span><a href="https://www.linkedin.com/in/g%C3%BClben-kubat-b49149260/">LinkedIn</a></div>
+  <div class="person"><img src="ibrahim.png" width="84" height="84" alt="Photo of İbrahim Coşkun"><b>İbrahim Coşkun</b><span>coskuni262003@gmail.com</span><a href="https://www.linkedin.com/in/ibrahim-co%C5%9Fkun/">LinkedIn</a></div>
+  <div class="person"><img src="ozlem.png" width="84" height="84" alt="Photo of Özlem Özcan"><b>Özlem Özcan</b><span>Ozlemozcan802@gmail.com</span><a href="https://www.linkedin.com/in/%C3%B6zlem-%C3%B6zcan-a766b6335/">LinkedIn</a></div>
  </div>
 </section>
 
