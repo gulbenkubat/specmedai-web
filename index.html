@@ -125,6 +125,7 @@ figcaption{font-size:15.5px;color:var(--muted);margin-top:12px;max-width:80ch}
 <section id="results">
  <h2>Results</h2>
  <p class="lead">Using all 100 bands (R0) beats the 30-component PCA input on 10 of 11 pigs. Domain-adversarial training, augmentation and a dual-branch network gave no gain over it.</p>
+ <p>Per pig, R0 improves mean overall accuracy by 4.3 points over PCA 30 (95 % CI 2.4 to 6.6, Wilcoxon p = 0.002, 10 of 11 pigs) and average accuracy by 3.6 points (p = 0.010). The largest per-organ gains are muscle (64.3 → 86.6 %), gallbladder (+10.9) and heart (+9.1). Small bowel gets worse (74.2 → 64.4 %), because 23 % of its patches are labelled stomach. A 2D-CNN on PCA 30 is 1.3 points above HybridSN (p = 0.042), and the dual-branch model is not better than the projection-only model (p = 0.24).</p>
  <figure>
   <img src="models.png" width="2400" height="1160" alt="Bar chart of overall and average accuracy for RF, SVM, 1D-CNN, 2D-CNN, R30, R0 plus DANN and R0" loading="lazy">
   <figcaption>OA and AA per model under leave-one-pig-out. RF and SVM: one run. DANN: seed 0. Others: mean of three seeds. A 2D-CNN on 30 PCA components reaches 90.6 %; all 100 bands add 3.1 points. The closest published work (Xie et al. [5], OA 92.3, AA 91.2) uses a fixed 8/3 pig split, so the numbers are not directly comparable.</figcaption>
@@ -211,6 +212,9 @@ details p{margin:10px 0 0;max-width:70ch}
  <details><summary>Is the 2D-CNN not just as good as the 3D HybridSN?</summary><p>On PCA 30 input a 2D-CNN (90.6 %) is close to HybridSN (89.4 %), so the 3D convolution alone gives no clear gain. The main gain comes from the input: all 100 bands.</p></details>
  <details><summary>Can we compare with published work?</summary><p>Not directly. Xie et al. [5] report OA 92.3 and AA 91.2 on a fixed 8/3 pig split, while we average over 11 leave-one-pig-out folds.</p></details>
  <details><summary>Why did DANN, augmentation and the dual-branch model not help?</summary><p>None of them passed the decision rule (at least 8 of 11 pigs and Wilcoxon p &lt; 0.05), and their accuracy stayed at or below the plain model they were added to. We report them as negative results.</p></details>
+ <details><summary>Why did 100 bands beat PCA 30?</summary><p>Spectral-angle analysis shows that muscle and stomach spectra overlap, and PCA 30 removes fine bands that separate them. With all 100 bands, muscle accuracy rises by 22 points. Kidney and Gerota's fascia are spectrally separable, so their errors are not caused by the input.</p></details>
+ <details><summary>Why did domain-adversarial training (DANN) not help?</summary><p>Heart–liver and small bowel–muscle confusions are mostly pig-to-pig shift. DANN reached 92.9 % OA against 93.7 % for R0 (seed 0 only; better on 5 of 11 pigs, p = 0.37), so we report it as a negative result. Pig-wise normalisation is the next step we would try.</p></details>
+ <details><summary>Why did we not build a Mamba model?</summary><p>We set an entry condition: a Mamba branch would be built only if the lighter changes showed that long-range spectral context was the bottleneck. They did not, so we reviewed the idea and left it out.</p></details>
  <details><summary>How is the demo run?</summary><p>In Google Colab on a T4 GPU, with the trained HybridSN weights and the HeiPorSPECTRAL data on Drive:</p><pre class="cmd">python src/predict_map.py --model hybridsn --weights hybridsn_seed0.pt \
   --preproc preproc.joblib --source htc --pigs P094 --max-images 6</pre><p>Expected result: 6 images, mean pixel accuracy 82.4 %, about 90 s per image. The code lives in a private repository; contact the team for access.</p></details>
 </section>
@@ -227,9 +231,9 @@ details p{margin:10px 0 0;max-width:70ch}
  <h2>Team</h2>
  <p class="lead">Advisor: Assist. Prof. Dr. Fatma KÜÇÜK, Department of Software Engineering, Ankara Yıldırım Beyazıt University.</p>
  <div class="team">
-  <div class="person"><img src="gulben.png" width="84" height="84" alt="Photo of Gülben Kubat"><b>Gülben Kubat</b><span>gulbenkubat@icloud.com</span><a href="https://www.linkedin.com/in/g%C3%BClben-kubat-b49149260/">LinkedIn</a></div>
-  <div class="person"><img src="ibrahim.png" width="84" height="84" alt="Photo of İbrahim Coşkun"><b>İbrahim Coşkun</b><span>coskuni262003@gmail.com</span><a href="https://www.linkedin.com/in/ibrahim-co%C5%9Fkun/">LinkedIn</a></div>
-  <div class="person"><img src="ozlem.png" width="84" height="84" alt="Photo of Özlem Özcan"><b>Özlem Özcan</b><span>Ozlemozcan802@gmail.com</span><a href="https://www.linkedin.com/in/%C3%B6zlem-%C3%B6zcan-a766b6335/">LinkedIn</a></div>
+  <div class="person"><img src="gulben.png" width="84" height="84" alt="Photo of Gülben Kubat"><b>Gülben Kubat</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Data pipeline, training loop, documents, poster and web page</em><span>gulbenkubat@icloud.com</span><a href="https://www.linkedin.com/in/g%C3%BClben-kubat-b49149260/">LinkedIn</a></div>
+  <div class="person"><img src="ibrahim.png" width="84" height="84" alt="Photo of İbrahim Coşkun"><b>İbrahim Coşkun</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Model design: augmentation, band projection, dual-branch, DANN</em><span>coskuni262003@gmail.com</span><a href="https://www.linkedin.com/in/ibrahim-co%C5%9Fkun/">LinkedIn</a></div>
+  <div class="person"><img src="ozlem.png" width="84" height="84" alt="Photo of Özlem Özcan"><b>Özlem Özcan</b><em style="font-style:normal;font-size:14px;color:var(--muted);display:block;margin:2px 0 4px">Evaluation, statistics, error analysis and literature review</em><span>Ozlemozcan802@gmail.com</span><a href="https://www.linkedin.com/in/%C3%B6zlem-%C3%B6zcan-a766b6335/">LinkedIn</a></div>
  </div>
 </section>
 
